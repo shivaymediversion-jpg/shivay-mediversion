@@ -1,0 +1,22 @@
+{
+  "name": "shivayhealths-api",
+  "main": "_worker.js",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shivay-mediversion-db",
+      "database_id": "replace-with-your-d1-database-id"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "shivay-mediversion-files"
+    }
+  ]
+}
