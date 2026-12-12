@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shivay Mediversion v8.6 - Enterprise Multi-Tenant SaaS</title>
+    <title>Shivay Mediversion v8.8 - Enterprise Multi-Tenant SaaS</title>
     <!-- SheetJS CDN for Excel File Reading & Master Import -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
@@ -131,7 +131,7 @@
             <h1>Shivay Mediversion</h1>
             <div class="created-tag">created by Sumit Kumar Tiwari</div>
             <div class="email-tag">📧 <a href="mailto:Shivaymediversion@gmail.com">Shivaymediversion@gmail.com</a></div>
-            <p class="subtitle">Enterprise Cloud SaaS Platform v8.6</p>
+            <p class="subtitle">Enterprise Cloud SaaS Platform v8.8</p>
 
             <div id="loginAlertBox" style="display:none; padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px; font-weight:600; text-align:center;"></div>
 
@@ -144,6 +144,10 @@
                 </select>
             </div>
 
+            <div id="lockedCompanyBanner" class="hidden" style="background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:12px;">
+                🔒 Dedicated Company Portal: <b id="lockedCompanyNameText"></b>
+            </div>
+            
             <div class="form-group" id="companySelectGrp" style="display:none;">
                 <label>Select Company *</label>
                 <select id="loginCompany" class="form-control" onchange="updateLoginBranchDropdown()">
@@ -160,13 +164,13 @@
 
             <div class="form-group">
                 <label>Username *</label>
-                <input type="text" id="username" class="form-control" value="superadmin" placeholder="Enter Username">
+                <input type="text" id="username" class="form-control" value="" placeholder="Enter Username" autocomplete="off">
             </div>
 
             <div class="form-group">
                 <label>Password *</label>
                 <div class="pass-wrapper">
-                    <input type="password" id="password" class="form-control" value="password123" placeholder="Enter Password">
+                    <input type="password" id="password" class="form-control" value="" placeholder="Enter Password" autocomplete="new-password">
                     <button type="button" class="pass-toggle-btn" onclick="togglePassVisibility('password', this)" title="Show/Hide Password">👁️</button>
                 </div>
             </div>
@@ -188,7 +192,7 @@
             <div class="brand-title-box">
                 <div class="brand-title">
                     <span id="headerLogoText">Shivay Mediversion</span>
-                    <span class="version-tag">v8.6 Enterprise</span>
+                    <span class="version-tag">v8.8 Enterprise</span>
                     <span id="activeBranchTag" style="font-size:11px; background:#0284c7; padding:2px 8px; border-radius:10px;">Main</span>
                 </div>
                 <div class="header-created">created by Sumit Kumar Tiwari</div>
@@ -3137,6 +3141,21 @@
                     return;
                 }
 
+                if (invalidCompanyLinkSlug) {
+                    alertBox.style.display = 'block'; alertBox.style.background = '#fee2e2'; alertBox.style.color = '#b91c1c';
+                    alertBox.innerText = '❌ Invalid or Deleted Company Link! Access denied.';
+                    return;
+                }
+                if (lockedCompanyFromLink && comp !== lockedCompanyFromLink) {
+                    alertBox.style.display = 'block'; alertBox.style.background = '#fee2e2'; alertBox.style.color = '#b91c1c';
+                    alertBox.innerText = '❌ This link is strictly locked to "' + lockedCompanyFromLink + '"!';
+                    return;
+                }
+                if (!companiesDB[comp]) {
+                    alertBox.style.display = 'block'; alertBox.style.background = '#fee2e2'; alertBox.style.color = '#b91c1c';
+                    alertBox.innerText = '❌ Company no longer exists or has been deleted!';
+                    return;
+                }
                 if (companiesDB[comp].status === 'LOCKED') {
                     alertBox.style.display = 'block'; alertBox.style.background = '#fee2e2'; alertBox.style.color = '#b91c1c';
                     alertBox.innerText = '🔒 This Company is LOCKED (Subscription Expired or Locked by Super Admin)! Access denied.';
@@ -5805,7 +5824,16 @@ Status: Online & Ready for Auto Result Sync`);
             const fileInput = document.getElementById('saAgreementFile');
             const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : 'Agreement.pdf';
 
+            ensureCompanySlugs();
+            let baseSlug = slugifyCompanyName(compName);
+            const existingSlugs = new Set(Object.values(companiesDB || {}).map(x => x && x.slug).filter(Boolean));
+            if (existingSlugs.has(baseSlug)) {
+                let n = 2;
+                while (existingSlugs.has(baseSlug + '-' + n)) n++;
+                baseSlug = baseSlug + '-' + n;
+            }
             companiesDB[compName] = {
+                slug: baseSlug,
                 owner: ownerName, phone: ownerPhone, email: ownerEmail,
                 address: 'Main City Address', logo: 'No Logo Attached',
                 plan: plan.toUpperCase(), expiryDate: expiryDate, adminUser: adminUser,
@@ -5817,7 +5845,7 @@ Status: Online & Ready for Auto Result Sync`);
             logSystemAction('Company Register', `Registered Company "${compName}" (Owner: ${ownerName}, Plan: ${plan})`);
             updateLoginCompanyDropdowns(); updateFeatMgrCompanyDropdown();
             renderCompanyTable();
-            alert(`Company "${compName}" Registered Successfully! Expiry Set to: ${expiryDate}`);
+            const generatedLink = getCompanyLoginUrl(compName); alert(`Company "${compName}" Registered Successfully! Expiry Set to: ${expiryDate}\n\nCompany Login Link:\n${generatedLink}`);
             e.target.reset();
         }
 
@@ -5837,8 +5865,19 @@ Status: Online & Ready for Auto Result Sync`);
                 if (comp.status === 'LOCKED') statusBadge = `<span class="badge badge-locked">LOCKED</span>`;
                 if (comp.status === 'ARCHIVED') statusBadge = `<span class="badge badge-archived">ARCHIVED</span>`;
 
+                const cLink = getCompanyLoginUrl(c);
+                const safeCompArg = String(c).replace(/'/g, "\\'");
                 tr.innerHTML = `
-                    <td><b>${c}</b></td>
+                    <td>
+                        <b>${c}</b>
+                        <div style="margin-top:5px; font-size:11px; background:#f8fafc; border:1px dashed #cbd5e1; padding:5px 7px; border-radius:6px; word-break:break-all;">
+                            <span style="color:#475569;">🔗 Login Link:</span> <a href="${cLink}" target="_blank" style="color:#0284c7; font-weight:600;">${cLink}</a>
+                            <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:10px;" onclick="copyCompanyLoginLink('${safeCompArg}')">📋 Copy Link</button>
+                                <button type="button" class="btn btn-danger" style="padding:2px 7px; font-size:10px;" onclick="deleteCompanyAndLink('${safeCompArg}')">🗑️ Delete Company & Link</button>
+                            </div>
+                        </div>
+                    </td>
                     <td>${comp.owner}</td>
                     <td><b>${comp.adminUser}</b></td>
                     <td>${comp.expiryDate}</td>
@@ -5859,6 +5898,38 @@ Status: Online & Ready for Auto Result Sync`);
             }
             if (count === 0) tbody.innerHTML = '<tr><td colspan="7" class="no-data-msg">No companies registered yet. Register a company above.</td></tr>';
             if (typeof renderSuperAdminCompanyDataManager === 'function') renderSuperAdminCompanyDataManager();
+        }
+
+
+        function deleteCompanyAndLink(compName) {
+            if (!compName || !companiesDB[compName]) return;
+            const linkUrl = getCompanyLoginUrl(compName);
+            if (!confirm(`Delete company "${compName}" permanently? Its dedicated login link will also be removed and disabled immediately.\n\nLink: ${linkUrl}`)) return;
+
+            delete companiesDB[compName];
+            Object.keys(adminUsersDB || {}).forEach(uKey => {
+                if (adminUsersDB[uKey] && adminUsersDB[uKey].compName === compName) {
+                    delete adminUsersDB[uKey];
+                }
+            });
+            if (typeof companiesDataStore !== 'undefined' && companiesDataStore && companiesDataStore[compName]) {
+                delete companiesDataStore[compName];
+            }
+            try { localStorage.removeItem('sm_comp_' + compName); } catch (e) {}
+
+            if (lockedCompanyFromLink === compName) {
+                lockedCompanyFromLink = null;
+                window.history.replaceState({}, '', window.location.pathname);
+                if (typeof applyCompanyLinkLockFromUrl === 'function') applyCompanyLinkLockFromUrl();
+            }
+
+            if (typeof logSystemAction === 'function') {
+                logSystemAction('Company Deleted', `Deleted company "${compName}" and removed its dedicated login link`);
+            }
+            if (typeof updateLoginCompanyDropdowns === 'function') updateLoginCompanyDropdowns();
+            if (typeof updateFeatMgrCompanyDropdown === 'function') updateFeatMgrCompanyDropdown();
+            if (typeof renderCompanyTable === 'function') renderCompanyTable();
+            if (typeof syncAllToLocalStorage === 'function') syncAllToLocalStorage();
         }
 
         function setCompanyStatus(compName, status) {
@@ -11761,14 +11832,136 @@ Without GST: ₹${totalWithoutGst.toFixed(2)} | With GST: ₹${totalWithGst.toFi
             alert(`🗑️ All data deleted for "${compName}".`);
         }
 
+        
+        let lockedCompanyFromLink = null;
+        let invalidCompanyLinkSlug = null;
+
+        function slugifyCompanyName(name) {
+            const base = String(name || '')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            return base || ('comp-' + Math.abs(String(name || '').split('').reduce((a, b) => (((a << 5) - a) + b.charCodeAt(0)) | 0, 0)));
+        }
+
+        function ensureCompanySlugs() {
+            const used = new Set();
+            Object.keys(companiesDB || {}).forEach(compName => {
+                const comp = companiesDB[compName];
+                if (!comp) return;
+                let slug = comp.slug ? slugifyCompanyName(comp.slug) : slugifyCompanyName(compName);
+                if (used.has(slug)) {
+                    let i = 2;
+                    while (used.has(slug + '-' + i)) i++;
+                    slug = slug + '-' + i;
+                }
+                used.add(slug);
+                comp.slug = slug;
+            });
+        }
+
+        function getCompanyLoginUrl(compName) {
+            ensureCompanySlugs();
+            const comp = companiesDB && companiesDB[compName];
+            if (!comp || !comp.slug) return '';
+            const baseUrl = window.location.origin + window.location.pathname;
+            return baseUrl + '?company=' + encodeURIComponent(comp.slug);
+        }
+
+        function findCompanyBySlug(slug) {
+            if (!slug) return null;
+            ensureCompanySlugs();
+            const norm = slugifyCompanyName(slug);
+            for (const cName of Object.keys(companiesDB || {})) {
+                const comp = companiesDB[cName];
+                if (comp && slugifyCompanyName(comp.slug || cName) === norm) {
+                    return cName;
+                }
+            }
+            return null;
+        }
+
+        function copyCompanyLoginLink(compName) {
+            const url = getCompanyLoginUrl(compName);
+            if (!url) {
+                alert('Company link not available.');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('✅ Company Login Link Copied:\n' + url);
+                }).catch(() => {
+                    prompt('Copy Company Login Link:', url);
+                });
+            } else {
+                prompt('Copy Company Login Link:', url);
+            }
+        }
+
+        function applyCompanyLinkLockFromUrl() {
+            const params = new URLSearchParams(window.location.search || '');
+            let slug = params.get('company');
+            if (!slug && window.location.hash) {
+                const hMatch = window.location.hash.match(/company=([^&]+)/i);
+                if (hMatch) slug = decodeURIComponent(hMatch[1]);
+            }
+            if (!slug) return;
+
+            const matchedComp = findCompanyBySlug(slug);
+            const banner = document.getElementById('lockedCompanyBanner');
+            const bannerText = document.getElementById('lockedCompanyNameText');
+            const roleSel = document.getElementById('loginRole');
+            const compGrp = document.getElementById('companySelectGrp');
+            const compSel = document.getElementById('loginCompany');
+            const alertBox = document.getElementById('loginAlertBox');
+
+            if (!matchedComp) {
+                lockedCompanyFromLink = null;
+                invalidCompanyLinkSlug = slug;
+                if (banner) banner.classList.add('hidden');
+                if (alertBox) {
+                    alertBox.style.display = 'block';
+                    alertBox.style.background = '#fee2e2';
+                    alertBox.style.color = '#b91c1c';
+                    alertBox.innerText = '❌ This Company Link is invalid or the company has been deleted!';
+                }
+                return;
+            }
+
+            lockedCompanyFromLink = matchedComp;
+            invalidCompanyLinkSlug = null;
+            if (banner && bannerText) {
+                banner.classList.remove('hidden');
+                bannerText.textContent = matchedComp;
+            }
+            if (roleSel) {
+                roleSel.innerHTML = '<option value="admin">2. Company Admin Login</option><option value="user">3. Branch User Login</option>';
+                roleSel.value = 'admin';
+            }
+            if (compSel) {
+                compSel.innerHTML = `<option value="${matchedComp.replace(/"/g, '&quot;')}">${matchedComp}</option>`;
+                compSel.value = matchedComp;
+                compSel.disabled = true;
+            }
+            if (compGrp) {
+                compGrp.style.display = 'none';
+            }
+            if (typeof updateLoginBranchDropdown === 'function') {
+                updateLoginBranchDropdown();
+            }
+        }
+
         window.onload = function() {
             addLabParamRow();
 
             const todayStr = new Date().toISOString().split('T')[0];
             if(document.getElementById('consDate')) document.getElementById('consDate').value = todayStr;
+            ensureCompanySlugs();
             updateLoginCompanyDropdowns();
             updateFeatMgrCompanyDropdown();
             renderCompanyTable();
+            applyCompanyLinkLockFromUrl();
             syncAllToLocalStorage();
         };
     
