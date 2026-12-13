@@ -9,14 +9,14 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "shivay-mediversion-db",
-      "database_id": "APNA_D1_DATABASE_ID_YAHAN_PASTE_KAREIN"
+      "database_name": "shivay-health-db",
+      "database_id": "1ae34770-9cf6-4406-8f09-cccfd1d39db6"
     }
   ],
   "r2_buckets": [
     {
       "binding": "BUCKET",
-      "bucket_name": "shivay-mediversion-files"
+      "bucket_name": "shivay-health-files"
     }
   ]
 }
