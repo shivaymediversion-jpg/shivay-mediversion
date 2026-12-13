@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "shivay-mediversion-db",
-      "database_id": "replace-with-your-d1-database-id"
+      "database_id": "APNA_D1_DATABASE_ID_YAHAN_PASTE_KAREIN"
     }
   ],
   "r2_buckets": [
