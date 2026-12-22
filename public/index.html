@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shivay Mediversion v9.8 - Enterprise Multi-Tenant SaaS</title>
+    <title>Shivay Mediversion v9.9 - Enterprise Multi-Tenant SaaS</title>
     <!-- SheetJS CDN for Excel File Reading & Master Import -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
@@ -189,7 +189,7 @@
             <h1>Shivay Mediversion</h1>
             <div class="created-tag">created by Sumit Kumar Tiwari</div>
             <div class="email-tag">📧 <a href="mailto:care@shivayhealths.in">care@shivayhealths.in</a></div>
-            <p class="subtitle">Enterprise Cloud SaaS Platform v9.8</p>
+            <p class="subtitle">Enterprise Cloud SaaS Platform v9.9</p>
 
             <div id="loginAlertBox" style="display:none; padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px; font-weight:600; text-align:center;"></div>
 
@@ -265,7 +265,7 @@
                         <img id="headerCompanyLogoImg" src="" alt="Company Logo" style="width:26px; height:26px; border-radius:6px; object-fit:cover; background:#ffffff; border:1px solid #c69c53; display:none;">
                         <span id="headerCompanyNameText" style="font-size:12px; font-weight:700; color:#ffffff; letter-spacing:0.2px;"></span>
                     </span>
-                    <span class="version-tag">v9.8 Enterprise</span>
+                    <span class="version-tag">v9.9 Enterprise</span>
                     <span id="activeBranchTag" style="font-size:11px; background:#0284c7; padding:2px 8px; border-radius:10px;">Main</span>
                 </div>
                 <div class="header-created">created by Sumit Kumar Tiwari</div>
@@ -1063,11 +1063,12 @@
                     <button class="sub-nav-btn" id="btnLabSubOrder" onclick="switchLabSubTab('order')">🛒 Short Reagent Order</button>
                     <button class="sub-nav-btn" id="btnLabSubAudit" onclick="switchLabSubTab('audit')">🔍 Lab Inventory Audit</button>
                     <button class="sub-nav-btn" id="btnLabSubExpired" onclick="switchLabSubTab('expired')">⏳ Lab Expired Stock & Wastage</button>
-                    <button class="sub-nav-btn" id="btnLabSubLimsDash" onclick="switchLabSubTab('limsdash')">📊 LIMS Dashboard</button>
-                    <button class="sub-nav-btn" id="btnLabSubTracker" onclick="switchLabSubTab('tracker')">🔍 Patient Tracker & Sample</button>
-                    <button class="sub-nav-btn" id="btnLabSubDeptOuthouse" onclick="switchLabSubTab('depthouse')">🏥 Dept Receive & Outhouse</button>
-                    <button class="sub-nav-btn" id="btnLabSubOutsourceQueue" onclick="switchLabSubTab('outsourceq')">📤 Outsource & Result Queue</button>
-                    <button class="sub-nav-btn" id="btnLabSubMisOps" onclick="switchLabSubTab('misops')">📈 Lab MIS, TAT & Booking Ops</button>
+                    <button class="sub-nav-btn" id="btnLabSubMisTat" onclick="switchLabSubTab('mistat')">📈 Lab MIS & TAT Analytics</button>
+                    
+                    
+                    
+                    
+                    
                 </div>
 
                 <!-- SUB 2.1: MODERN LAB MASTER -->
@@ -1816,6 +1817,14 @@
                                 </select>
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
+                                <label>Department</label>
+                                <select id="lrDepartmentSelect" class="form-control" onchange="filterReportingTestsByDepartment()">
+                                    <option value="ALL">-- All Departments --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid-2" style="margin-top:10px; align-items:end;">
+                            <div class="form-group" style="margin-bottom:0;">
                                 <label>Test / Package in Selected Invoice *</label>
                                 <select id="lrPreviewTestSelect" class="form-control" onchange="onReportingTestSelectionChange()">
                                     <option value="">-- Select Test / Package --</option>
@@ -2271,187 +2280,72 @@
                     <h3 style="color:#6b21a8;">⏳ Lab Expired Reagents — Wastage Loss & Vendor Return Recovery</h3>
                     <div id="labExpiredStockWorkspace"></div>
                 </div>
+                <!-- LAB MIS & TAT ANALYTICS SUB-TAB -->
+                <div id="panelLabSubMisTat" class="panel hidden" style="border-top:4px solid #0f766e;">
+                    <h3 style="color:#0f766e;">📈 Lab MIS, Parameter Volume & TAT Gap Analytics</h3>
+                    <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; padding:12px; margin-bottom:12px;">
+                        <div class="grid-4" style="align-items:end; gap:8px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Date</label>
+                                <input type="date" id="misFilterDate" class="form-control" onchange="renderLabMisAndTatAnalytics()">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Month (YYYY-MM)</label>
+                                <input type="month" id="misFilterMonth" class="form-control" onchange="renderLabMisAndTatAnalytics()">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Year (YYYY)</label>
+                                <input type="number" id="misFilterYear" class="form-control" placeholder="2026" min="2020" max="2035" onchange="renderLabMisAndTatAnalytics()">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0; display:flex; gap:6px;">
+                                <button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:11px;" onclick="resetLabMisFilters()">Reset</button>
+                                <button type="button" class="btn btn-primary" style="padding:7px 10px; font-size:11px;" onclick="exportLabMisExcelCsv()">📥 Excel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="labMisStatusCards" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; margin-bottom:14px;"></div>
+
+                    <div class="grid-2" style="gap:12px; margin-bottom:14px;">
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <h4 style="margin:0; color:#143663;">🧪 Parameters Wise Volume</h4>
+                                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:10px;" onclick="exportLabParamCsv()">📥 Param Excel</button>
+                            </div>
+                            <div style="overflow-x:auto; max-height:240px;">
+                                <table><thead><tr><th>Parameter</th><th>Count</th><th>Within TAT</th><th>Outside TAT</th></tr></thead><tbody id="labMisParamBody"></tbody></table>
+                            </div>
+                        </div>
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <h4 style="margin:0; color:#0f766e;">⏱️ TAT Compliance & Gap Analysis</h4>
+                                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:10px;" onclick="exportLabTatCsv()">📥 TAT Excel</button>
+                            </div>
+                            <div id="labTatSummaryBox" style="font-size:12px; margin-bottom:10px;"></div>
+                            <div class="form-group" style="margin-bottom:6px;">
+                                <label>Daily TAT Analysis Remark / Delay Root Cause</label>
+                                <textarea id="labDailyTatRemark" class="form-control" rows="2" placeholder="Write daily TAT gap/delay reason..."></textarea>
+                            </div>
+                            <button type="button" class="btn btn-success" style="padding:6px 12px; font-size:11px;" onclick="saveDailyTatRemark()">💾 Save Daily TAT Remark</button>
+                        </div>
+                    </div>
+                </div>
+
             
                 <!-- LIMS PRO PANEL 1: DASHBOARD & LIVE COUNTERS -->
-                <div id="panelLabSubLimsDash" class="hidden">
-                    <div class="panel">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <h3 style="margin:0;">📊 LIMS Live Dashboard & Department Summary</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                                <input type="date" id="limsDashFromDate" class="form-control" style="max-width:145px;">
-                                <input type="date" id="limsDashToDate" class="form-control" style="max-width:145px;">
-                                <button type="button" class="btn btn-primary" onclick="renderLimsDashboard()">Load</button>
-                            </div>
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin-bottom:16px;" id="limsDashCards"></div>
-                        <h4 style="margin:10px 0 6px 0; color:#143663;">Department-Wise Received vs. Approved Summary</h4>
-                        <div style="overflow-x:auto;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Department</th>
-                                        <th>Total Tests</th>
-                                        <th>Sample Pending</th>
-                                        <th>Dept. Pending</th>
-                                        <th>Approved</th>
-                                        <th>Hold / Rejected</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="limsDeptSummaryBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                
 
                 <!-- LIMS PRO PANEL 2: PATIENT TRACKER & SAMPLE COLLECTION -->
-                <div id="panelLabSubTracker" class="hidden">
-                    <div class="panel">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <h3 style="margin:0;">🔍 Patient Tracker & Sample Collection</h3>
-                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="setLimsSampleFilter('ALL')">All</button>
-                                <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="setLimsSampleFilter('PENDING')">Pending</button>
-                                <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="setLimsSampleFilter('RECEIVED')">Received</button>
-                                <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:11px;" onclick="setLimsSampleFilter('REJECTED')">Rejected</button>
-                            </div>
-                        </div>
-                        <div class="grid-2" style="margin-bottom:12px;">
-                            <input type="text" id="limsTrackerSearch" class="form-control" placeholder="Search by Barcode, Booking ID / Invoice No., Patient Name, or Mobile..." onkeyup="renderLimsTrackerTable()">
-                            <select id="limsTrackerMode" class="form-control" onchange="renderLimsTrackerTable()">
-                                <option value="ALL">Search Mode: All</option>
-                                <option value="BARCODE">By Barcode / Sample ID</option>
-                                <option value="BOOKING">By Booking ID / Invoice No.</option>
-                            </select>
-                        </div>
-                        <div style="overflow-x:auto;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Booking ID / Inv</th>
-                                        <th>Barcode</th>
-                                        <th>Patient / Age-Gender</th>
-                                        <th>Tests / Dept</th>
-                                        <th>Sample Status</th>
-                                        <th>Report Status</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="limsTrackerBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                
 
                 <!-- LIMS PRO PANEL 3: DEPARTMENT RECEIVE & OUTHOUSE DISPATCH -->
-                <div id="panelLabSubDeptOuthouse" class="hidden">
-                    <div class="panel">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <h3 style="margin:0;">🏥 Department Receive & Outhouse Sample Dispatch</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-secondary" onclick="exportLimsTableCsv('limsDeptHouseBody', 'Outhouse_Dispatch_List.csv')">📥 Export Excel/CSV</button>
-                                <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print List</button>
-                            </div>
-                        </div>
-                        <div class="grid-2" style="margin-bottom:12px;">
-                            <input type="text" id="limsDeptSearch" class="form-control" placeholder="Filter by Booking ID, Barcode, Patient or Workstation..." onkeyup="renderLimsDeptOuthouseTable()">
-                            <select id="limsDeptStatusFilter" class="form-control" onchange="renderLimsDeptOuthouseTable()">
-                                <option value="ALL">All Outhouse / Dept Status</option>
-                                <option value="PENDING">Pending Receive</option>
-                                <option value="DEPT_RECEIVED">Department Received</option>
-                                <option value="OUTHOUSE_SENT">Outhouse Sent</option>
-                                <option value="REJECTED">Rejected</option>
-                            </select>
-                        </div>
-                        <div style="overflow-x:auto;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Booking ID</th>
-                                        <th>Barcode</th>
-                                        <th>Patient</th>
-                                        <th>Test / Workstation</th>
-                                        <th>Dept / Outhouse Status</th>
-                                        <th>Update Routing</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="limsDeptHouseBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                
 
                 <!-- LIMS PRO PANEL 4: OUTSOURCE QUEUE & RESULT CONTROLS -->
-                <div id="panelLabSubOutsourceQueue" class="hidden">
-                    <div class="panel">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <h3 style="margin:0;">📤 Outsource List & Patient Result Control Queue</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-secondary" onclick="exportLimsTableCsv('limsOutsourceBody', 'Outsource_Queue.csv')">📥 Export Excel/CSV</button>
-                                <button type="button" class="btn btn-primary" onclick="renderLimsOutsourceQueue()">🔄 Refresh</button>
-                            </div>
-                        </div>
-                        <div class="grid-2" style="margin-bottom:12px;">
-                            <select id="limsResultQueueFilter" class="form-control" onchange="renderLimsOutsourceQueue()">
-                                <option value="ALL">All Result Flags</option>
-                                <option value="PENDING">Pending</option>
-                                <option value="APPROVED">Approved</option>
-                                <option value="HOLD">Hold</option>
-                                <option value="PARTIAL">Partial</option>
-                                <option value="CRITICAL">Critical / Abnormal</option>
-                                <option value="OUTSOURCE_PENDING">Outsource Pending</option>
-                                <option value="OUTSOURCE_SENT">Outsource Sent</option>
-                            </select>
-                            <input type="text" id="limsResultSearch" class="form-control" placeholder="Search Patient, Doctor, Client or Test..." onkeyup="renderLimsOutsourceQueue()">
-                        </div>
-                        <div style="overflow-x:auto;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Booking ID</th>
-                                        <th>Patient</th>
-                                        <th>Doctor / Client</th>
-                                        <th>Result / Outsource Status</th>
-                                        <th>Amendment / Hold Note</th>
-                                        <th>Quick Control</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="limsOutsourceBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                
 
                 <!-- LIMS PRO PANEL 5: MIS, TAT DELAY % & BOOKING OPS -->
-                <div id="panelLabSubMisOps" class="hidden">
-                    <div class="panel">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <h3 style="margin:0;">📈 Lab MIS, TAT Delay % & Booking Operations</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-secondary" onclick="exportLimsTableCsv('limsMisOpsBody', 'Lab_MIS_Booking_Ops.csv')">📥 Export MIS CSV</button>
-                                <button type="button" class="btn btn-primary" onclick="renderLimsMisOps()">🔄 Refresh MIS</button>
-                            </div>
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:14px;" id="limsMisKpis"></div>
-                        <div style="overflow-x:auto;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Booking ID</th>
-                                        <th>Date</th>
-                                        <th>Patient</th>
-                                        <th>Charge / Net</th>
-                                        <th>Paid / Balance</th>
-                                        <th>Booking Status</th>
-                                        <th>Report Status</th>
-                                        <th>Billing Status</th>
-                                        <th>TAT Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="limsMisOpsBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                
 </div>
 
             
@@ -3731,18 +3625,25 @@
             if (subName === 'stock') { document.getElementById('panelMedSubStock').classList.remove('hidden'); document.getElementById('btnMedSubStock').classList.add('active-sub-med'); }
             if (subName === 'vendor') { document.getElementById('panelMedSubVendor').classList.remove('hidden'); document.getElementById('btnMedSubVendor').classList.add('active-sub-med'); }
             if (subName === 'order') { document.getElementById('panelMedSubOrder').classList.remove('hidden'); document.getElementById('btnMedSubOrder').classList.add('active-sub-med'); if (typeof renderShortOrderPanel === 'function') renderShortOrderPanel('medicine'); }
-            if (subName === 'audit') { document.getElementById('panelMedSubAudit').classList.remove('hidden'); document.getElementById('btnMedSubAudit').classList.add('active-sub-med'); if (typeof renderInventoryAuditSection === 'function') renderInventoryAuditSection('medicine'); } if (subName === 'limsdash') { document.getElementById('panelLabSubLimsDash').classList.remove('hidden'); document.getElementById('btnLabSubLimsDash').classList.add('active-sub-lab'); if (typeof renderLimsDashboard === 'function') renderLimsDashboard(); }
-            if (subName === 'tracker') { document.getElementById('panelLabSubTracker').classList.remove('hidden'); document.getElementById('btnLabSubTracker').classList.add('active-sub-lab'); if (typeof renderLimsTrackerTable === 'function') renderLimsTrackerTable(); }
-            if (subName === 'depthouse') { document.getElementById('panelLabSubDeptOuthouse').classList.remove('hidden'); document.getElementById('btnLabSubDeptOuthouse').classList.add('active-sub-lab'); if (typeof renderLimsDeptOuthouseTable === 'function') renderLimsDeptOuthouseTable(); }
-            if (subName === 'outsourceq') { document.getElementById('panelLabSubOutsourceQueue').classList.remove('hidden'); document.getElementById('btnLabSubOutsourceQueue').classList.add('active-sub-lab'); if (typeof renderLimsOutsourceQueue === 'function') renderLimsOutsourceQueue(); }
-            if (subName === 'misops') { document.getElementById('panelLabSubMisOps').classList.remove('hidden'); document.getElementById('btnLabSubMisOps').classList.add('active-sub-lab'); if (typeof renderLimsMisOps === 'function') renderLimsMisOps(); }
+            if (subName === 'audit') { document.getElementById('panelMedSubAudit').classList.remove('hidden'); document.getElementById('btnMedSubAudit').classList.add('active-sub-med'); if (typeof renderInventoryAuditSection === 'function') renderInventoryAuditSection('medicine'); } 
+            
+            
+            
+            
+            if (subName === 'mistat') {
+                const pm = document.getElementById('panelLabSubMisTat');
+                const bm = document.getElementById('btnLabSubMisTat');
+                if (pm) pm.classList.remove('hidden');
+                if (bm) bm.classList.add('active-sub-lab');
+                if (typeof renderLabMisAndTatAnalytics === 'function') renderLabMisAndTatAnalytics();
+            }
             if (subName === 'expired') { document.getElementById('panelMedSubExpired').classList.remove('hidden'); document.getElementById('btnMedSubExpired').classList.add('active-sub-med'); if (typeof renderExpiredStockSection === 'function') renderExpiredStockSection('pharmacy'); }
             applyCompanyLockState();
         }
 
         function switchLabSubTab(subName) {
-            const panels = ['panelLabSubMaster', 'panelLabSubPriceList', 'panelLabSubExcelImport', 'panelLabSubOutsourceMgmt', 'panelLabSubBilling', 'panelLabSubReporting', 'panelLabSubGrn', 'panelLabSubStock', 'panelLabSubCons', 'panelLabSubVendor', 'panelLabSubOrder', 'panelLabSubAudit', 'panelLabSubExpired', 'panelLabSubLimsDash', 'panelLabSubTracker', 'panelLabSubDeptOuthouse', 'panelLabSubOutsourceQueue', 'panelLabSubMisOps'];
-            const btns = ['btnLabSubMaster', 'btnLabSubPriceList', 'btnLabSubExcelImport', 'btnLabSubOutsourceMgmt', 'btnLabSubBilling', 'btnLabSubReporting', 'btnLabSubGrn', 'btnLabSubStock', 'btnLabSubCons', 'btnLabSubVendor', 'btnLabSubOrder', 'btnLabSubAudit', 'btnLabSubExpired', 'btnLabSubLimsDash', 'btnLabSubTracker', 'btnLabSubDeptOuthouse', 'btnLabSubOutsourceQueue', 'btnLabSubMisOps'];
+            const panels = ['panelLabSubMaster', 'panelLabSubPriceList', 'panelLabSubExcelImport', 'panelLabSubOutsourceMgmt', 'panelLabSubBilling', 'panelLabSubReporting', 'panelLabSubGrn', 'panelLabSubStock', 'panelLabSubCons', 'panelLabSubVendor', 'panelLabSubOrder', 'panelLabSubAudit', 'panelLabSubExpired', 'panelLabSubMisTat'];
+            const btns = ['btnLabSubMaster', 'btnLabSubPriceList', 'btnLabSubExcelImport', 'btnLabSubOutsourceMgmt', 'btnLabSubBilling', 'btnLabSubReporting', 'btnLabSubGrn', 'btnLabSubStock', 'btnLabSubCons', 'btnLabSubVendor', 'btnLabSubOrder', 'btnLabSubAudit', 'btnLabSubExpired', 'btnLabSubMisTat'];
 
             panels.forEach(p => document.getElementById(p).classList.add('hidden'));
             btns.forEach(b => {
@@ -3765,41 +3666,11 @@
             if (subName === 'stock') { if (typeof renderInventoryTable === 'function') renderInventoryTable('lab'); if (typeof renderExpiredStockSection === 'function') renderExpiredStockSection('lab'); }
             if (subName === 'order') { if (typeof renderShortOrderPanel === 'function') renderShortOrderPanel('lab'); }
             if (subName === 'audit') { if (typeof renderInventoryAuditSection === 'function') renderInventoryAuditSection('lab'); }
-            if (subName === 'limsdash') {
-                const p = document.getElementById('panelLabSubLimsDash');
-                const b = document.getElementById('btnLabSubLimsDash');
-                if (p) p.classList.remove('hidden');
-                if (b) b.classList.add('active-sub-lab');
-                if (typeof renderLimsDashboard === 'function') renderLimsDashboard();
-            }
-            if (subName === 'tracker') {
-                const p = document.getElementById('panelLabSubTracker');
-                const b = document.getElementById('btnLabSubTracker');
-                if (p) p.classList.remove('hidden');
-                if (b) b.classList.add('active-sub-lab');
-                if (typeof renderLimsTrackerTable === 'function') renderLimsTrackerTable();
-            }
-            if (subName === 'depthouse') {
-                const p = document.getElementById('panelLabSubDeptOuthouse');
-                const b = document.getElementById('btnLabSubDeptOuthouse');
-                if (p) p.classList.remove('hidden');
-                if (b) b.classList.add('active-sub-lab');
-                if (typeof renderLimsDeptOuthouseTable === 'function') renderLimsDeptOuthouseTable();
-            }
-            if (subName === 'outsourceq') {
-                const p = document.getElementById('panelLabSubOutsourceQueue');
-                const b = document.getElementById('btnLabSubOutsourceQueue');
-                if (p) p.classList.remove('hidden');
-                if (b) b.classList.add('active-sub-lab');
-                if (typeof renderLimsOutsourceQueue === 'function') renderLimsOutsourceQueue();
-            }
-            if (subName === 'misops') {
-                const p = document.getElementById('panelLabSubMisOps');
-                const b = document.getElementById('btnLabSubMisOps');
-                if (p) p.classList.remove('hidden');
-                if (b) b.classList.add('active-sub-lab');
-                if (typeof renderLimsMisOps === 'function') renderLimsMisOps();
-            }
+            
+            
+            
+            
+            
             if (subName === 'expired') { const pe = document.getElementById('panelLabSubExpired'); const be = document.getElementById('btnLabSubExpired'); if (pe) pe.classList.remove('hidden'); if (be) be.classList.add('active-sub-lab'); if (typeof renderExpiredStockSection === 'function') renderExpiredStockSection('lab'); }
             applyCompanyLockState();
         }
@@ -5254,6 +5125,7 @@ B2B Buy Cost: ₹${test.outCost}`);
 
             renderLabReportingPreviewFields();
         
+            if (typeof populateReportingDepartments === 'function') populateReportingDepartments();
             if (typeof loadPreviousReportsForCurrentPatient === 'function') loadPreviousReportsForCurrentPatient();
             if (typeof applyReportingApprovalLock === 'function') applyReportingApprovalLock();
         }
@@ -7052,8 +6924,18 @@ Status: Online & Ready for Auto Result Sync`);
                     localStorage.setItem('sm_staffUsersDB', JSON.stringify(staffUsersDB));
                 }
                 if (snap.dataStore && typeof snap.dataStore === 'object') {
-                    dataStore = snap.dataStore;
-                    localStorage.setItem('sm_dataStore', JSON.stringify(dataStore));
+                    const localHasData = Object.keys(dataStore || {}).some(k => {
+                        const d = dataStore[k];
+                        return d && ((Array.isArray(d.bills) && d.bills.length > 0) || (Array.isArray(d.inventory) && d.inventory.length > 0));
+                    });
+                    const remoteHasData = Object.keys(snap.dataStore || {}).some(k => {
+                        const d = snap.dataStore[k];
+                        return d && ((Array.isArray(d.bills) && d.bills.length > 0) || (Array.isArray(d.inventory) && d.inventory.length > 0));
+                    });
+                    if (remoteHasData || !localHasData || snap.__superAdminExplicitReset) {
+                        dataStore = snap.dataStore;
+                        localStorage.setItem('sm_dataStore', JSON.stringify(dataStore));
+                    }
                 }
                 if (Array.isArray(snap.paymentsDB)) {
                     paymentsDB = snap.paymentsDB;
@@ -12879,6 +12761,199 @@ Without GST: ₹${totalWithoutGst.toFixed(2)} | With GST: ₹${totalWithGst.toFi
             if (!modal) return;
             modal.classList.add('hidden');
             modal.style.display = 'none';
+        }
+
+        
+        function filterReportingTestsByDepartment() {
+            const deptSel = document.getElementById('lrDepartmentSelect');
+            const testSel = document.getElementById('lrPreviewTestSelect');
+            if (!deptSel || !testSel) return;
+            const chosenDept = deptSel.value || 'ALL';
+            Array.from(testSel.options).forEach((opt, i) => {
+                if (i === 0) return;
+                const optDept = opt.getAttribute('data-dept') || 'ALL';
+                opt.hidden = (chosenDept !== 'ALL' && optDept !== chosenDept);
+            });
+        }
+
+        function populateReportingDepartments() {
+            const deptSel = document.getElementById('lrDepartmentSelect');
+            if (!deptSel) return;
+            const depts = new Set(['Haematology', 'Biochemistry', 'Lipid Profile', 'Immunoassay & Hormones', 'Microbiology']);
+            if (typeof STANDARD_LAB_PACKAGES === 'object') {
+                Object.values(STANDARD_LAB_PACKAGES).forEach(pkg => { if (pkg && pkg.dept) depts.add(pkg.dept); });
+            }
+            const cur = deptSel.value || 'ALL';
+            deptSel.innerHTML = '<option value="ALL">-- All Departments --</option>' + Array.from(depts).map(d => `<option value="${d}">${d}</option>`).join('');
+            deptSel.value = cur;
+        }
+
+        function getCompanyBillsForAnalytics() {
+            const comp = (typeof currentCompany !== 'undefined' && currentCompany && currentCompany !== 'SUPER_ADMIN_GLOBAL')
+                ? currentCompany : (Object.keys(companiesDB || {})[0] || '');
+            if (!comp) return [];
+            const cData = (typeof getCompData === 'function') ? getCompData(comp) : (dataStore[comp] || {});
+            return Array.isArray(cData.bills) ? cData.bills : [];
+        }
+
+        function resetLabMisFilters() {
+            ['misFilterDate', 'misFilterMonth', 'misFilterYear'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderLabMisAndTatAnalytics();
+        }
+
+        function renderLabMisAndTatAnalytics() {
+            const cardsEl = document.getElementById('labMisStatusCards');
+            const paramBody = document.getElementById('labMisParamBody');
+            const tatBox = document.getElementById('labTatSummaryBox');
+            if (!cardsEl || !paramBody || !tatBox) return;
+
+            const dVal = document.getElementById('misFilterDate')?.value || '';
+            const mVal = document.getElementById('misFilterMonth')?.value || '';
+            const yVal = String(document.getElementById('misFilterYear')?.value || '').trim();
+
+            const bills = getCompanyBillsForAnalytics().filter(b => {
+                const ds = String(b.date || '');
+                if (dVal && !ds.startsWith(dVal)) return false;
+                if (mVal && !ds.startsWith(mVal)) return false;
+                if (yVal && !ds.startsWith(yVal)) return false;
+                return true;
+            });
+
+            const counts = { APPROVED: 0, NOT_APPROVED: 0, REJECTED: 0, HOLD: 0, AMENDED: 0, CRITICAL: 0 };
+            const paramStats = {};
+            let withinTat = 0, outsideTat = 0, paramWithin = 0, paramOutside = 0;
+
+            bills.forEach(b => {
+                const st = String(b.reportStatus || b.limsReportStatus || 'PENDING').toUpperCase();
+                if (st === 'APPROVED') counts.APPROVED++;
+                else if (st === 'NOT_APPROVED') counts.NOT_APPROVED++;
+                else if (st === 'REJECTED') counts.REJECTED++;
+                else if (st === 'HOLD') counts.HOLD++;
+                else if (st.includes('AMENDED')) counts.AMENDED++;
+
+                const isDelayed = String(b.limsTatStatus || '').toUpperCase() === 'DELAYED';
+                if (isDelayed) outsideTat++; else withinTat++;
+
+                const saved = b.savedResults && typeof b.savedResults === 'object' ? Object.keys(b.savedResults) : [];
+                const pList = saved.length ? saved : [b.itemName || b.dept || 'Lab Parameter'];
+                pList.forEach(pn => {
+                    if (!paramStats[pn]) paramStats[pn] = { count: 0, inTat: 0, outTat: 0 };
+                    paramStats[pn].count++;
+                    if (isDelayed) { paramStats[pn].outTat++; paramOutside++; }
+                    else { paramStats[pn].inTat++; paramWithin++; }
+                    const valStr = String(b.savedResults?.[pn] || '');
+                    if (valStr.toUpperCase().includes('CRITICAL')) counts.CRITICAL++;
+                });
+            });
+
+            const cardItems = [
+                ['Approved', counts.APPROVED, '#16a34a'],
+                ['Not Approved', counts.NOT_APPROVED, '#d97706'],
+                ['Rejected', counts.REJECTED, '#dc2626'],
+                ['Hold', counts.HOLD, '#ca8a04'],
+                ['Amended', counts.AMENDED, '#7c3aed'],
+                ['Critical', counts.CRITICAL, '#991b1b']
+            ];
+            cardsEl.innerHTML = cardItems.map(([lbl, val, col]) => `
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid ${col};border-radius:6px;padding:8px 10px;">
+                    <div style="font-size:10px;color:#475569;font-weight:700;">${lbl}</div>
+                    <div style="font-size:20px;font-weight:800;color:${col};">${val}</div>
+                </div>
+            `).join('');
+
+            const pKeys = Object.keys(paramStats);
+            paramBody.innerHTML = pKeys.length ? pKeys.map(k => `
+                <tr><td><b>${k}</b></td><td>${paramStats[k].count}</td><td>${paramStats[k].inTat}</td><td>${paramStats[k].outTat}</td></tr>
+            `).join('') : '<tr><td colspan="4" style="text-align:center;color:#64748b;">No parameter records for selected filter.</td></tr>';
+
+            tatBox.innerHTML = `
+                <div><b>Reports Within TAT:</b> ${withinTat} &nbsp;|&nbsp; <b>Outside TAT:</b> ${outsideTat}</div>
+                <div><b>Parameters Within TAT:</b> ${paramWithin} &nbsp;|&nbsp; <b>Outside TAT:</b> ${paramOutside}</div>
+            `;
+        }
+
+        function saveDailyTatRemark() {
+            const txt = (document.getElementById('labDailyTatRemark')?.value || '').trim();
+            if (!txt) { alert('Please enter a TAT analysis remark.'); return; }
+            const comp = (typeof currentCompany !== 'undefined' && currentCompany && currentCompany !== 'SUPER_ADMIN_GLOBAL')
+                ? currentCompany : (Object.keys(companiesDB || {})[0] || '');
+            const cData = (typeof getCompData === 'function') ? getCompData(comp) : (dataStore[comp] || {});
+            cData.tatRemarks = Array.isArray(cData.tatRemarks) ? cData.tatRemarks : [];
+            cData.tatRemarks.unshift({ date: new Date().toISOString().slice(0, 10), remark: txt, by: currentActiveUser || 'Admin' });
+            if (typeof syncAllToLocalStorage === 'function') syncAllToLocalStorage();
+            alert('✅ Daily TAT analysis remark saved to cloud.');
+        }
+
+        function exportLabMisExcelCsv() {
+            const bills = getCompanyBillsForAnalytics();
+            const rows = ['Invoice,Date,Patient,Phone,Test,Status,TAT'];
+            bills.forEach(b => rows.push(`"${b.inv||''}","${b.date||''}","${b.customerName||''}","${b.phone||''}","${b.itemName||''}","${b.reportStatus||'PENDING'}","${b.limsTatStatus||'ON_TIME'}"`));
+            downloadCsvBlob(rows.join('\n'), 'Lab_MIS_Report.csv');
+        }
+        function exportLabParamCsv() { exportLimsTableCsv('labMisParamBody', 'Lab_Parameters_Volume.csv'); }
+        function exportLabTatCsv() { exportLabMisExcelCsv(); }
+        function downloadCsvBlob(csv, fname) {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+        }
+
+        function renderLabReportShareTable() {
+            const tbody = document.getElementById('labReportShareBody');
+            if (!tbody) return;
+            const qName = String(document.getElementById('lrShareName')?.value || '').toLowerCase().trim();
+            const qPhone = String(document.getElementById('lrSharePhone')?.value || '').toLowerCase().trim();
+            const qInv = String(document.getElementById('lrShareInv')?.value || '').toLowerCase().trim();
+            const qBc = String(document.getElementById('lrShareBarcode')?.value || '').toLowerCase().trim();
+
+            const bills = getCompanyBillsForAnalytics().filter(b => {
+                const nm = String(b.customerName || '').toLowerCase();
+                const ph = String(b.phone || '').toLowerCase();
+                const inv = String(b.inv || '').toLowerCase();
+                const bc = String(b.barcode || ('BC-' + inv)).toLowerCase();
+                if (qName && !nm.includes(qName)) return false;
+                if (qPhone && !ph.includes(qPhone)) return false;
+                if (qInv && !inv.includes(qInv)) return false;
+                if (qBc && !bc.includes(qBc)) return false;
+                return true;
+            });
+
+            tbody.innerHTML = bills.length ? bills.map((b, idx) => {
+                const inv = String(b.inv || '');
+                const bc = b.barcode || ('BC-' + inv);
+                const defPhone = String(b.phone || '').replace(/\D/g, '');
+                const msg = encodeURIComponent(`Hello ${b.customerName || 'Patient'}, your Lab Report for Invoice #${inv} (${b.itemName || 'Lab Test'}) is ready at ${currentCompany || 'Shivay Mediversion'}.`);
+                return `<tr>
+                    <td><b>#${inv}</b><br><small style="color:#64748b;">${bc}</small></td>
+                    <td>${b.customerName || '-'}<br><small>${b.phone || '-'}</small></td>
+                    <td>${b.itemName || '-'}<br><span class="badge badge-pending">${b.reportStatus || 'PENDING'}</span></td>
+                    <td><input type="tel" id="altWa_${idx}" class="form-control" style="max-width:130px;padding:3px 6px;font-size:11px;" placeholder="Alt WhatsApp" value="${defPhone}"></td>
+                    <td style="white-space:nowrap;display:flex;gap:4px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" style="padding:3px 7px;font-size:10px;" onclick="downloadLabReportByInv('${inv}')">📥 Download</button>
+                        <button type="button" class="btn btn-secondary" style="padding:3px 7px;font-size:10px;" onclick="printLabReportByInv('${inv}')">🖨️ Print</button>
+                        <a class="btn btn-secondary" style="padding:3px 7px;font-size:10px;" href="mailto:${b.email && b.email!=='N/A'?b.email:''}?subject=Lab%20Report%20%23${inv}&body=${msg}">✉️ Email</a>
+                        <button type="button" class="btn btn-success" style="padding:3px 7px;font-size:10px;" onclick="const num=(document.getElementById('altWa_${idx}')?.value||'${defPhone}').replace(/\D/g,''); window.open('https://wa.me/'+num+'?text=${msg}','_blank');">💬 WhatsApp</button>
+                    </td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;">No matching lab reports found.</td></tr>';
+        }
+
+        function downloadLabReportByInv(inv) {
+            const b = getCompanyBillsForAnalytics().find(x => String(x.inv || '') === String(inv || ''));
+            if (!b) return;
+            const htmlDoc = `<html><head><meta charset="utf-8"><title>Report #${inv}</title></head><body style="font-family:Arial,sans-serif;padding:24px;"><h2>${currentCompany || 'Shivay Mediversion'} — Lab Report</h2><p><b>Invoice:</b> #${inv} | <b>Patient:</b> ${b.customerName || '-'} | <b>Test:</b> ${b.itemName || '-'}</p><p><b>Impression:</b> ${b.impression || 'Clinical correlation advised.'}</p></body></html>`;
+            downloadCsvBlob(htmlDoc, `Lab_Report_${inv}.html`);
+        }
+
+        function printLabReportByInv(inv) {
+            const b = getCompanyBillsForAnalytics().find(x => String(x.inv || '') === String(inv || ''));
+            if (!b) return;
+            const w = window.open('', '_blank');
+            if (!w) return;
+            w.document.write(`<html><head><title>Report #${inv}</title></head><body style="font-family:Arial,sans-serif;padding:24px;"><h2>${currentCompany || 'Shivay Mediversion'} — Lab Report</h2><p><b>Invoice:</b> #${inv} | <b>Patient:</b> ${b.customerName || '-'} | <b>Test:</b> ${b.itemName || '-'}</p><p><b>Impression:</b> ${b.impression || 'Clinical correlation advised.'}</p><script>window.print();<\/script></body></html>`);
+            w.document.close();
         }
 
         window.onload = function() {
