@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shivay Mediversion v9.7 - Enterprise Multi-Tenant SaaS</title>
+    <title>Shivay Mediversion v9.8 - Enterprise Multi-Tenant SaaS</title>
     <!-- SheetJS CDN for Excel File Reading & Master Import -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
@@ -189,7 +189,7 @@
             <h1>Shivay Mediversion</h1>
             <div class="created-tag">created by Sumit Kumar Tiwari</div>
             <div class="email-tag">📧 <a href="mailto:care@shivayhealths.in">care@shivayhealths.in</a></div>
-            <p class="subtitle">Enterprise Cloud SaaS Platform v9.7</p>
+            <p class="subtitle">Enterprise Cloud SaaS Platform v9.8</p>
 
             <div id="loginAlertBox" style="display:none; padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px; font-weight:600; text-align:center;"></div>
 
@@ -265,7 +265,7 @@
                         <img id="headerCompanyLogoImg" src="" alt="Company Logo" style="width:26px; height:26px; border-radius:6px; object-fit:cover; background:#ffffff; border:1px solid #c69c53; display:none;">
                         <span id="headerCompanyNameText" style="font-size:12px; font-weight:700; color:#ffffff; letter-spacing:0.2px;"></span>
                     </span>
-                    <span class="version-tag">v9.7 Enterprise</span>
+                    <span class="version-tag">v9.8 Enterprise</span>
                     <span id="activeBranchTag" style="font-size:11px; background:#0284c7; padding:2px 8px; border-radius:10px;">Main</span>
                 </div>
                 <div class="header-created">created by Sumit Kumar Tiwari</div>
@@ -1744,6 +1744,14 @@
                                     <label>👨‍⚕️ Referred Doctor Name</label>
                                     <input type="text" id="lbDoctorName" class="form-control" placeholder="Dr. S. K. Gupta">
                                 </div>
+                            <div class="form-group">
+                                <label style="color:#b91c1c; font-weight:700;">⚡ Booking Priority</label>
+                                <select id="lbPriority" class="form-control">
+                                    <option value="ROUTINE">Routine</option>
+                                    <option value="URGENT">Urgent (Priority Report)</option>
+                                    <option value="STAT">STAT (Critical)</option>
+                                </select>
+                            </div>
                                 <div class="form-group">
                                     <label>👨‍⚕️ Deduct From Doctor Share?</label>
                                     <select id="lbDrShareDeduct" class="form-control" onchange="calcLabBillTotal()">
@@ -1882,6 +1890,9 @@
                             <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:10px; margin-left:auto;" onclick="loadPreviousReportsForCurrentPatient()">🔄 Refresh History</button>
                         </div>
 
+                        <div id="lrApprovedLockBanner" class="hidden" style="background:#f0fdf4; border:1px solid #86efac; color:#166534; padding:8px 12px; border-radius:6px; margin-bottom:8px; font-size:12px; font-weight:700;">
+                            🔒 Report Approved & Locked — Editing is disabled. Click <b>Not Approved</b> to unlock and make changes.
+                        </div>
                         <div id="lrParametersFieldsContainer"></div>
 
                         <div class="form-group" style="margin-top:12px;">
@@ -1906,7 +1917,9 @@
                         <!-- COMPACT MODERN ACTION TOOLBAR: APPROVE, PREVIEW, TESTED, HOLD, NOT APPROVED, REJECT -->
                         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid #e9d5ff;">
                             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                <button id="lrPrevReportBtn" type="button" class="btn btn-secondary" style="padding:7px 11px; font-size:12px; font-weight:800; border-radius:6px; background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1;" onclick="navigateReportingInvoice(-1)" title="Previous Report">&lt;&lt;</button>
                                 <button id="lrApproveBtn" type="button" class="btn btn-purple" style="padding:7px 14px; font-size:12px; font-weight:700; border-radius:6px;" onclick="saveAndGenerateLabReportPdf()">✅ Approve</button>
+                                <button id="lrNextReportBtn" type="button" class="btn btn-secondary" style="padding:7px 11px; font-size:12px; font-weight:800; border-radius:6px; background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1;" onclick="navigateReportingInvoice(1)" title="Next Report">&gt;&gt;</button>
                                 <button id="lrPreviewBtn" type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12px; font-weight:700; border-radius:6px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd;" onclick="previewLabReportDraft()">👁️ Preview</button>
                                 <button id="lrTestedBtn" type="button" class="btn btn-primary" style="padding:7px 14px; font-size:12px; font-weight:700; border-radius:6px;" onclick="setLabReportWorkflowStatus('TESTED')">🧪 Tested</button>
                                 <button id="lrHoldBtn" type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12px; font-weight:700; border-radius:6px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b;" onclick="setLabReportWorkflowStatus('HOLD')">⏸️ Hold</button>
@@ -4512,8 +4525,9 @@ AI Re-Branding Complete! Releasing Report...`);
             </div>
             <div id="labReportPreviewModalBody" style="padding:16px; font-size:13px; color:#0f172a;"></div>
             <div style="display:flex; justify-content:flex-end; gap:8px; padding:10px 16px; border-top:1px solid #e2e8f0; background:#f8fafc;">
-                <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="window.print()">🖨️ Print</button>
-                <button type="button" class="btn btn-purple" style="padding:6px 14px; font-size:12px;" onclick="closeLabReportPreviewModal(); saveAndGenerateLabReportPdf();">✅ Approve & Release</button>
+                <button id="lrModalPrintBtn" type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px; display:none;" onclick="printApprovedReportFromModal()">🖨️ Print Report</button>
+                <button id="lrModalDownloadBtn" type="button" class="btn btn-purple" style="padding:6px 14px; font-size:12px; display:none;" onclick="downloadApprovedReportFromModal()">📥 Download / Save PDF</button>
+                <button id="lrModalApproveBtn" type="button" class="btn btn-purple" style="padding:6px 14px; font-size:12px; display:none;" onclick="closeLabReportPreviewModal(); saveAndGenerateLabReportPdf();">✅ Approve Report</button>
             </div>
         </div>
     </div>
@@ -5241,6 +5255,7 @@ B2B Buy Cost: ₹${test.outCost}`);
             renderLabReportingPreviewFields();
         
             if (typeof loadPreviousReportsForCurrentPatient === 'function') loadPreviousReportsForCurrentPatient();
+            if (typeof applyReportingApprovalLock === 'function') applyReportingApprovalLock();
         }
         function autoCalculateLabResults() {
             if (!currentReportingTestObj || !currentReportingTestObj.params) return;
@@ -5454,111 +5469,7 @@ B2B Buy Cost: ₹${test.outCost}`);
                 `;
             }
 
-            let pdfWin = window.open('', '_blank');
-            let rowsHtml = '';
-            reportData.forEach((r, i) => {
-                let nablBadge = r.showNabl === 'Yes' ? `<small style="color:#15803d; font-weight:bold;"> [NABL]</small>` : '';
-                let calcTag = r.isCalc ? `<small style="color:#7c3aed; font-size:10px; font-weight:bold;"> [Calculated]</small>` : '';
-                let valStyle = 'color:#0f172a; font-weight:600; font-size:13px;';
-                if (r.rangeState === 'CRITICAL') {
-                    valStyle = 'color:#b91c1c; font-weight:900; font-size:14px;';
-                } else if (r.rangeState === 'ABNORMAL') {
-                    valStyle = 'color:#0f172a; font-weight:900; font-size:14px;';
-                }
-
-                rowsHtml += `
-                    <tr>
-                        <td>${i+1}</td>
-                        <td><b>${r.param}</b>${nablBadge}${calcTag}<br><small style="color:#64748b;">Method: ${r.method}</small></td>
-                        <td style="${valStyle}">${r.result}</td>
-                        <td>${r.unit}</td>
-                        <td>${r.normal}</td>
-                    </tr>
-                `;
-            });
-
-            let amendedReportBlock = amendedComment ? `
-                <div style="margin-top:15px; background:#fffbeb; border:1px solid #f59e0b; padding:10px 12px; border-radius:6px; color:#92400e;">
-                    <b>📝 AMENDED REPORT COMMENT:</b><br>
-                    ${amendedComment}
-                </div>
-            ` : '';
-
-            if (pdfWin) {
-                pdfWin.document.write(`
-                    <html>
-                    <head>
-                        <title>Pathology Report - ${currentReportingBill.customerName}</title>
-                        <style>
-                            body { font-family: Arial, sans-serif; padding: 30px; font-size: 13px; color: #0f172a; }
-                            .lab-header { text-align: center; border-bottom: 3px double #7c3aed; padding-bottom: 10px; margin-bottom: 20px; }
-                            .lab-header h1 { margin: 0; color: #7c3aed; font-size: 24px; }
-                            .lab-header p { margin: 2px 0; color: #64748b; font-size: 11px; }
-                            .patient-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 20px; display: flex; justify-content: space-between; }
-                            table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-                            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
-                            th { background: #faf5ff; color: #6b21a8; }
-                            .impression-box { margin-top: 20px; background: #faf5ff; border: 1px solid #e9d5ff; padding: 12px; border-radius: 6px; }
-                            .footer { margin-top: 40px; display: flex; justify-content: space-around; font-weight: bold; font-size: 11px; border-top: 1px solid #cbd5e1; padding-top: 15px; }
-                        </style>
-                    </head>
-                    <body>
-                        <div class="lab-header">
-                            <div style="margin-bottom:6px;">${topLogosHtml}</div>
-                            <h1>${currentCompany} (PATHOLOGY & RADIOLOGY LAB)</h1>
-                            <p>ACCREDITED DIAGNOSTIC NETWORK | Branch: ${currentReportingBill.branch}</p>
-                            <p>Contact: care@shivayhealths.in | Phone: ${companiesDB[currentCompany] ? companiesDB[currentCompany].phone : ''}</p>
-                        </div>
-
-                        <div class="patient-box">
-                            <div>
-                                <b>Patient Name:</b> ${currentReportingBill.customerName} (${currentReportingBill.age} Yrs / ${currentReportingBill.gender || 'Male'})<br>
-                                <b>Mobile / Phone:</b> ${currentReportingBill.phone}<br>
-                                <b>Referred Doctor:</b> Dr. S. K. Gupta
-                            </div>
-                            <div>
-                                <b>Lab Ref ID:</b> #${currentReportingBill.inv}<br>
-                                <b>Registration Date:</b> ${currentReportingBill.registrationDate || currentReportingBill.date}<br>
-                                <b>Collection Date:</b> ${currentReportingBill.collectionDate || currentReportingBill.date}<br>
-                                <b>Report Date:</b> ${new Date().toISOString().split('T')[0]}
-                            </div>
-                        </div>
-
-                        <h3>TEST PACKAGE / TEST: ${currentReportingBill.itemName} ${amendedComment ? '<span style="background:#fef3c7; color:#92400e; font-size:11px; padding:2px 8px; border-radius:4px;">AMENDED REPORT</span>' : ''}</h3>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Parameter Description & Method</th>
-                                    <th>Observed Patient Value</th>
-                                    <th>Unit</th>
-                                    <th>Biological Reference Interval</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${rowsHtml}
-                            </tbody>
-                        </table>
-
-                        ${amendedReportBlock}
-
-                        <div class="impression-box">
-                            <b>PATHOLOGIST IMPRESSION / CLINICAL INTERPRETATION:</b><br>
-                            ${impression}
-                        </div>
-
-                        <div class="footer">
-                            <div>Prepared By: ${currentActiveUser} (Lab Tech)</div>
-                            ${docSignaturesHtml}
-                        </div>
-
-                        <br><br>
-                        <center><button onclick="window.print()" style="padding:10px 24px; background:#7c3aed; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold;">🖨️ Print Certified Pathology Report</button></center>
-                    </body>
-                    </html>
-                `);
-            }
-
+            /* Auto-preview disabled on Approve — use Preview button to view/print/download. */
             logSystemAction('Lab Report Approved', `${amendedComment ? 'Re-approved Amended' : 'Approved'} Report for Patient ${currentReportingBill.customerName} (#${currentReportingBill.inv})`);
 
             // Move automatically to next patient invoice in filtered list if available
@@ -5576,16 +5487,9 @@ B2B Buy Cost: ₹${test.outCost}`);
             if (document.getElementById('lrImpression')) document.getElementById('lrImpression').value = '';
             if (document.getElementById('lrAmendedCommentInput')) document.getElementById('lrAmendedCommentInput').value = '';
 
-            if (nextBill) {
-                currentReportingBill = nextBill;
-                updatePendingLabReportingDropdown();
-                loadPatientTestForReporting();
-                alert(`✅ Report Approved! Automatically moved to next patient: ${nextBill.customerName} (#${nextBill.inv}).`);
-            } else {
-                updatePendingLabReportingDropdown();
-                renderLabReportingPreviewFields();
-                alert(`✅ Report Approved Successfully!`);
-            }
+            updatePendingLabReportingDropdown();
+            if (typeof applyReportingApprovalLock === 'function') applyReportingApprovalLock();
+            alert(`✅ Report Approved & Locked! Click Preview to print/download, or click >> for the next patient.`);
         }
 
         /* --- STANDARD PATHOLOGY PACKAGES LIBRARY & FORMULA ENGINE --- */
@@ -8126,6 +8030,8 @@ Enter New Paid Amount (₹):`, g.paidAmt ?? 0);
                 discVal: discVal,
                 drShareDeduct: drShareDeduct,
                 amount: finalAmount,
+                priority: (document.getElementById('lbPriority')?.value || 'ROUTINE'),
+                isUrgent: ((document.getElementById('lbPriority')?.value || 'ROUTINE') !== 'ROUTINE'),
                 branch: currentActiveBranch,
                 staff: currentActiveUser
             };
@@ -12836,46 +12742,136 @@ Without GST: ₹${totalWithoutGst.toFixed(2)} | With GST: ₹${totalWithGst.toFi
             }).join('') + '</div>';
         }
 
+        function navigateReportingInvoice(direction) {
+            const sel = document.getElementById('lrBilledInvoiceSelect');
+            if (!sel || sel.options.length <= 1) {
+                alert('No invoices available to navigate.');
+                return;
+            }
+            let idx = sel.selectedIndex;
+            if (idx <= 0) {
+                sel.selectedIndex = direction > 0 ? 1 : sel.options.length - 1;
+            } else {
+                const nextIdx = idx + direction;
+                if (nextIdx >= 1 && nextIdx < sel.options.length) {
+                    sel.selectedIndex = nextIdx;
+                } else {
+                    alert(direction < 0 ? 'This is the first report.' : 'This is the last report.');
+                    return;
+                }
+            }
+            if (typeof loadPatientTestForReporting === 'function') loadPatientTestForReporting();
+        }
+
+        function applyReportingApprovalLock() {
+            const isApproved = !!(currentReportingBill && (currentReportingBill.reportStatus === 'APPROVED' || currentReportingBill.reportStatus === 'AMENDED_APPROVED' || currentReportingBill.limsReportStatus === 'APPROVED'));
+            const lockBanner = document.getElementById('lrApprovedLockBanner');
+            if (lockBanner) {
+                if (isApproved) { lockBanner.classList.remove('hidden'); }
+                else { lockBanner.classList.add('hidden'); }
+            }
+            document.querySelectorAll('.lr-p-result, .lr-param-select-cb').forEach(el => {
+                el.disabled = isApproved;
+            });
+            ['lrSelectAllParamsCb', 'lrPreviewGender', 'lrPreviewAge', 'lrImpression', 'lrPrioritySelect', 'lrSampleQualitySelect', 'lrApproveBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isApproved;
+            });
+        }
+
+        function buildCurrentPreviewReportHtml(isApproved) {
+            const pName = document.getElementById('lrDetailName')?.textContent || (currentReportingBill?.customerName || 'Walk-in Patient');
+            const pGA = document.getElementById('lrDetailGenderAge')?.textContent || '-';
+            const pTest = document.getElementById('lrDetailTestPkg')?.textContent || (currentReportingTestObj?.testName || 'Lab Test');
+            const invNo = currentReportingBill?.inv || 'DRAFT';
+            const imp = document.getElementById('lrImpression')?.value?.trim() || 'Clinical correlation advised.';
+            const prio = document.getElementById('lrPrioritySelect')?.value || (currentReportingBill?.priority || 'ROUTINE');
+            const qual = document.getElementById('lrSampleQualitySelect')?.value || 'ADEQUATE';
+
+            const rows = [];
+            const resultInputs = document.querySelectorAll('.lr-p-result');
+            if (currentReportingTestObj && Array.isArray(currentReportingTestObj.params)) {
+                currentReportingTestObj.params.forEach((p, i) => {
+                    const inp = resultInputs[i];
+                    const val = inp ? inp.value : (currentReportingBill?.savedResults?.[p.name] || '-');
+                    const rng = inp ? (inp.getAttribute('data-range') || 'Standard') : 'Standard';
+                    rows.push(`<tr>
+                        <td style="padding:6px 8px; border:1px solid #cbd5e1;"><b>${p.name}</b></td>
+                        <td style="padding:6px 8px; border:1px solid #cbd5e1; font-weight:700;">${val}</td>
+                        <td style="padding:6px 8px; border:1px solid #cbd5e1;">${p.unit || ''}</td>
+                        <td style="padding:6px 8px; border:1px solid #cbd5e1;">${rng}</td>
+                    </tr>`);
+                });
+            }
+
+            const provisionalBanner = !isApproved ? `
+                <div style="background:#fef2f2; border:2px dashed #dc2626; color:#991b1b; padding:10px; border-radius:6px; text-align:center; font-weight:900; letter-spacing:1px; margin-bottom:12px;">
+                    ⚠️ PROVISIONAL REPORT — NOT APPROVED (Print &amp; Download Disabled)
+                </div>` : `
+                <div style="background:#f0fdf4; border:1px solid #86efac; color:#166534; padding:6px 10px; border-radius:6px; text-align:center; font-weight:700; margin-bottom:12px;">
+                    ✅ CERTIFIED APPROVED REPORT
+                </div>`;
+
+            const urgentBadge = (prio === 'URGENT' || prio === 'STAT' || currentReportingBill?.isUrgent)
+                ? `<span style="background:#fee2e2; color:#b91c1c; padding:2px 6px; border-radius:4px; font-weight:800; font-size:10px; margin-left:6px;">${prio}</span>` : '';
+
+            return `
+                <div style="position:relative;">
+                    ${provisionalBanner}
+                    <div style="border-bottom:2px solid #143663; padding-bottom:8px; margin-bottom:10px;">
+                        <div style="font-size:18px; font-weight:800; color:#143663;">${currentCompany || 'Shivay Mediversion Diagnostics'}</div>
+                        <div style="font-size:11px; color:#64748b;">Ref ID: #${invNo} | Date: ${currentReportingBill?.date || new Date().toISOString().split('T')[0]} | Sample: ${qual} ${urgentBadge}</div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:10px;">
+                        <div><b>Patient:</b> ${pName} (${pGA})</div>
+                        <div><b>Test / Package:</b> ${pTest}</div>
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:12px;">
+                        <thead><tr style="background:#143663; color:#fff;"><th style="padding:6px 8px; text-align:left;">Parameter</th><th style="padding:6px 8px; text-align:left;">Result</th><th style="padding:6px 8px; text-align:left;">Unit</th><th style="padding:6px 8px; text-align:left;">Reference Range</th></tr></thead>
+                        <tbody>${rows.length ? rows.join('') : '<tr><td colspan="4" style="padding:8px; text-align:center; color:#64748b;">No parameters entered yet.</td></tr>'}</tbody>
+                    </table>
+                    <div style="background:#faf5ff; border:1px solid #e9d5ff; padding:8px 10px; border-radius:6px; font-size:12px;">
+                        <b>Pathologist Impression:</b> ${imp}
+                    </div>
+                </div>
+            `;
+        }
+
         function previewLabReportDraft() {
             const modal = document.getElementById('labReportPreviewModal');
             const body = document.getElementById('labReportPreviewModalBody');
             if (!modal || !body) return;
-            const pName = document.getElementById('lrDetailName')?.textContent || 'Walk-in Patient';
-            const pGA = document.getElementById('lrDetailGenderAge')?.textContent || '-';
-            const pTest = document.getElementById('lrDetailTestPkg')?.textContent || '-';
-            const pStatus = document.getElementById('lrApprovalStatusBadge')?.textContent || 'PENDING';
-            const imp = document.getElementById('lrImpression')?.value || 'Clinical correlation advised.';
-            const prio = document.getElementById('lrPrioritySelect')?.value || 'ROUTINE';
-            const qual = document.getElementById('lrSampleQualitySelect')?.value || 'ADEQUATE';
+            const isApproved = !!(currentReportingBill && (currentReportingBill.reportStatus === 'APPROVED' || currentReportingBill.reportStatus === 'AMENDED_APPROVED' || currentReportingBill.limsReportStatus === 'APPROVED'));
+            body.innerHTML = buildCurrentPreviewReportHtml(isApproved);
 
-            const rows = [];
-            const container = document.getElementById('lrParametersFieldsContainer');
-            if (container) {
-                container.querySelectorAll('input[type="text"], input[type="number"]').forEach(inp => {
-                    if (inp.value && inp.value.trim()) {
-                        const lbl = inp.getAttribute('data-param-name') || inp.placeholder || inp.id || 'Parameter';
-                        rows.push(`<tr><td style="padding:6px 8px; border:1px solid #e2e8f0;">${lbl}</td><td style="padding:6px 8px; border:1px solid #e2e8f0; font-weight:700;">${inp.value}</td></tr>`);
-                    }
-                });
-            }
+            const pBtn = document.getElementById('lrModalPrintBtn');
+            const dBtn = document.getElementById('lrModalDownloadBtn');
+            const aBtn = document.getElementById('lrModalApproveBtn');
+            if (pBtn) pBtn.style.display = isApproved ? 'inline-block' : 'none';
+            if (dBtn) dBtn.style.display = isApproved ? 'inline-block' : 'none';
+            if (aBtn) aBtn.style.display = isApproved ? 'none' : 'inline-block';
 
-            body.innerHTML = `
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:12px;">
-                    <div><b>Patient:</b> ${pName} (${pGA})</div>
-                    <div><b>Status:</b> ${pStatus}</div>
-                    <div><b>Test / Package:</b> ${pTest}</div>
-                    <div><b>Priority / Sample:</b> ${prio} / ${qual}</div>
-                </div>
-                <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
-                    <thead><tr style="background:#143663; color:#fff;"><th style="padding:6px 8px; text-align:left;">Parameter</th><th style="padding:6px 8px; text-align:left;">Entered Result</th></tr></thead>
-                    <tbody>${rows.length ? rows.join('') : '<tr><td colspan="2" style="padding:8px; text-align:center; color:#64748b;">No values entered yet.</td></tr>'}</tbody>
-                </table>
-                <div style="background:#faf5ff; border:1px solid #e9d5ff; padding:10px; border-radius:6px;">
-                    <b>Pathologist Impression:</b> ${imp}
-                </div>
-            `;
             modal.classList.remove('hidden');
             modal.style.display = 'flex';
+        }
+
+        function printApprovedReportFromModal() {
+            const win = window.open('', '_blank');
+            if (!win) { alert('Please allow pop-ups to print the report.'); return; }
+            win.document.write('<html><head><title>Lab Report</title><style>body{font-family:Arial,sans-serif;padding:24px;}</style></head><body>' + buildCurrentPreviewReportHtml(true) + '</body></html>');
+            win.document.close();
+            win.focus();
+            win.print();
+        }
+
+        function downloadApprovedReportFromModal() {
+            const invNo = currentReportingBill?.inv || 'Lab_Report';
+            const content = '<html><head><meta charset="utf-8"><title>Report ' + invNo + '</title><style>body{font-family:Arial,sans-serif;padding:24px;}</style></head><body>' + buildCurrentPreviewReportHtml(true) + '</body></html>';
+            const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Lab_Report_${invNo}.html`;
+            a.click();
         }
 
         function closeLabReportPreviewModal() {
